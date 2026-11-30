@@ -1,13 +1,44 @@
 # LiftLog — Workout Tracker
 
+[![CI/CD](https://github.com/NeuralSynth/LiftLog/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/NeuralSynth/LiftLog/actions/workflows/ci-cd.yml)
+
+![LiftLog architecture: git push → GitHub Actions → Trivy → GHCR → GitOps commit → Argo CD → EKS → Prometheus/Grafana](docs/architecture.svg)
+
 LiftLog is a strength-training log: build an exercise library, log every workout set by set (weight, reps, RPE), and watch your progress with analytics usually found in premium tracking apps: **personal records, estimated one-rep max, muscle-group volume and per-exercise progress charts**.
 
 It's also a complete DevOps capstone: the app is tested, containerised, scanned, published by CI, provisioned on AWS with Terraform, deployed to EKS with Helm through **GitOps (Argo CD)**, and monitored with Prometheus and Grafana.
 
 Video Link: [Presentation Video](https://youtu.be/2FtC1-wvGKg)
 
-**Contents:** [Features](#features) · [Architecture](#architecture) · [Repository layout](#repository-layout) · [Run locally](#run-locally) · [API](#api) · [CI/CD and GitOps](#cicd-and-gitops) · [Infrastructure (Terraform)](#infrastructure-terraform) · [Kubernetes / Helm](#kubernetes--helm-deployment) · [Observability](#observability-prometheus--grafana) · [Tear-down](#tear-down) · [Known issues](#known-issues-and-limitations) · [Evidence and presentation](#evidence-and-presentation)
+> **⚠️ Cost warning.** Deploying the Terraform in [`terraform/`](terraform) creates billable AWS resources (an EKS control plane, a NAT gateway, 2 × `m7i-flex.large` nodes, and an ALB once the app is deployed: roughly **US$0.45/hour**). Running the app locally with Docker Compose costs nothing. When you're done, follow [Tear-down](#tear-down).
 
+## Results
+
+| | |
+|:--|:--|
+| **Tests** | 14 pytest tests (SQLite, no Postgres needed), run on every push and PR |
+| **Security gate** | Trivy scans both images; the build fails on any **fixable HIGH or CRITICAL** CVE (`ignore-unfixed: true`), so nothing is pushed to GHCR unless it passes |
+| **Images** | `ghcr.io/neuralsynth/liftlog-backend` and `liftlog-frontend`, tagged with the commit SHA |
+| **Cluster** | Amazon EKS **1.36**, 2 × `m7i-flex.large`, `ap-southeast-2` |
+| **Deploy flow** | CI commits the new image SHA to `helm/liftlog/values-eks.yaml`; Argo CD syncs it to EKS. No cloud credentials are stored in CI |
+
+<details><summary>Screenshots</summary>
+
+| App behind the ALB | Pipeline green |
+|:--|:--|
+| ![App served through the EKS ALB](docs/screenshots/app-via-alb.png) | ![GitHub Actions run, all jobs green](docs/screenshots/ci-pipeline-green.png) |
+
+| Trivy gate in CI | Argo CD synced |
+|:--|:--|
+| ![Trivy scan step in CI](docs/screenshots/trivy-gate-in-ci.png) | ![Argo CD application synced and healthy](docs/screenshots/argocd-synced.png) |
+
+| Prometheus targets | Grafana dashboard |
+|:--|:--|
+| ![Prometheus targets up](docs/screenshots/prometheus-targets.png) | ![Grafana LiftLog dashboard](docs/screenshots/grafana-dashboard.png) |
+
+</details>
+
+**Contents:** [Features](#features) · [Architecture](#architecture) · [Repository layout](#repository-layout) · [Run locally](#run-locally) · [API](#api) · [CI/CD and GitOps](#cicd-and-gitops) · [Infrastructure (Terraform)](#infrastructure-terraform) · [Kubernetes / Helm](#kubernetes--helm-deployment) · [Observability](#observability-prometheus--grafana) · [Tear-down](#tear-down) · [Known issues](#known-issues-and-limitations)
 ---
 
 ## Features
@@ -128,7 +159,7 @@ On every push to `main`, [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd
 
 ```bash
 cd terraform
-cp terraform.tfvars.example terraform.tfvars      # optional: override region / cluster name
+cp terraform.tfvars.example terraform.tfvars      # optional: override region / cluster name (git-ignored)
 terraform init
 terraform plan -out main.tfplan                   # 64 resources
 terraform apply main.tfplan
@@ -200,8 +231,3 @@ terraform -chdir=terraform destroy
 - **GitOps commits.** The `update-gitops` job pushes a `deploy: liftlog images <sha>` commit to `main` after every green run. Pull before pushing to avoid non-fast-forward errors.
 - **Postgres restarts on first start.** The backend may restart once or twice on first deploy while Postgres initialises. Kubernetes recovers it automatically.
 - **Region and plan constraints.** The project runs on an AWS free-plan account limited to one Region (ap-southeast-2) and 5 vCPUs, hence 2 × `m7i-flex.large` nodes and EKS Pod Identity instead of IRSA (the account's service control policy blocks IAM OIDC providers).
-
-## Evidence and presentation
-
-- [`docs/evidence/`](docs/evidence/README.md): screenshots and write-ups for every grading module (tests, Docker, pipeline, Trivy, Terraform plan/apply/destroy, AWS console, Kubernetes, Prometheus, Grafana, Argo CD, GitOps demo).
-- [`demo/`](demo): presentation slides (and the walkthrough video).

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="LiftLog delivery pipeline: git push, GitHub Actions, Trivy gate, GHCR, GitOps commit, Argo CD, EKS, Prometheus and Grafana">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <style>
+      .bg{fill:#fff;stroke:#e2e8f0}
+      .box{fill:#f1f5f9;stroke:#64748b;stroke-width:1.5}
+      .ci{fill:#dbeafe;stroke:#2563eb;stroke-width:1.5}
+      .sec{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+      .gitops{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}
+      .aws{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+      .obs{fill:#ede9fe;stroke:#7c3aed;stroke-width:1.5}
+      .t{font-size:15px;font-weight:600;fill:#0f172a;text-anchor:middle}
+      .s{font-size:12px;fill:#475569;text-anchor:middle}
+      .h{font-size:13px;font-weight:700;fill:#334155;letter-spacing:.06em}
+      .l{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#a)}
+      .d{stroke:#475569;stroke-width:1.5;fill:none;stroke-dasharray:5 4;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect class="bg" x="0.5" y="0.5" width="999" height="439" rx="12"/>
+
+  <text class="h" x="30" y="34">DELIVERY (CI/CD + GITOPS)</text>
+  <rect class="box" x="30" y="52" width="120" height="68" rx="8"/><text class="t" x="90" y="82">git push</text><text class="s" x="90" y="102">main branch</text>
+  <rect class="ci" x="190" y="52" width="150" height="68" rx="8"/><text class="t" x="265" y="82">GitHub Actions</text><text class="s" x="265" y="102">pytest + build images</text>
+  <rect class="sec" x="380" y="52" width="130" height="68" rx="8"/><text class="t" x="445" y="82">Trivy gate</text><text class="s" x="445" y="102">fail on fixable HIGH/CRIT</text>
+  <rect class="ci" x="550" y="52" width="130" height="68" rx="8"/><text class="t" x="615" y="82">GHCR</text><text class="s" x="615" y="102">images tagged :sha</text>
+  <rect class="gitops" x="720" y="52" width="250" height="68" rx="8"/><text class="t" x="845" y="82">GitOps commit</text><text class="s" x="845" y="102">sha → helm/liftlog/values-eks.yaml</text>
+  <path class="l" d="M150 86H188"/><path class="l" d="M340 86H378"/><path class="l" d="M510 86H548"/><path class="l" d="M680 86H718"/>
+
+  <path class="l" d="M845 120V168"/>
+  <text class="s" x="858" y="150" style="text-anchor:start">Argo CD watches Git</text>
+
+  <text class="h" x="30" y="190">RUNTIME (AWS, TERRAFORM-PROVISIONED)</text>
+  <rect class="gitops" x="720" y="204" width="250" height="68" rx="8"/><text class="t" x="845" y="234">Argo CD</text><text class="s" x="845" y="254">syncs Helm chart to cluster</text>
+  <path class="l" d="M720 238H690"/>
+
+  <rect x="30" y="204" width="660" height="200" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="t" x="360" y="226" style="font-size:13px;fill:#92400e">Amazon EKS 1.36 · VPC with 2 public + 2 private subnets</text>
+
+  <rect class="box" x="55" y="270" width="100" height="56" rx="8"/><text class="t" x="105" y="294">Browser</text><text class="s" x="105" y="312">HTTP :80</text>
+  <rect class="aws" x="190" y="270" width="100" height="56" rx="8"/><text class="t" x="240" y="294">ALB Ingress</text><text class="s" x="240" y="312">/ and /api</text>
+  <rect class="box" x="330" y="244" width="140" height="48" rx="8"/><text class="t" x="400" y="266">frontend</text><text class="s" x="400" y="282">React + nginx</text>
+  <rect class="box" x="330" y="306" width="140" height="48" rx="8"/><text class="t" x="400" y="328">backend + HPA</text><text class="s" x="400" y="344">FastAPI</text>
+  <rect class="box" x="520" y="306" width="150" height="48" rx="8"/><text class="t" x="595" y="328">PostgreSQL</text><text class="s" x="595" y="344">gp3 EBS volume</text>
+  <path class="l" d="M155 298H188"/><path class="l" d="M290 288L328 270"/><path class="l" d="M290 308L328 330"/><path class="l" d="M470 330H518"/>
+
+  <text class="h" x="720" y="304">OBSERVABILITY</text>
+  <rect class="obs" x="720" y="318" width="120" height="68" rx="8"/><text class="t" x="780" y="348">Prometheus</text><text class="s" x="780" y="368">scrapes /metrics</text>
+  <rect class="obs" x="860" y="318" width="110" height="68" rx="8"/><text class="t" x="915" y="348">Grafana</text><text class="s" x="915" y="368">dashboards</text>
+  <path class="l" d="M840 352H858"/>
+  <path class="d" d="M470 340C520 395 640 410 720 372"/>
+  <text class="s" x="600" y="404">ServiceMonitor, every 15s</text>
+</svg>
