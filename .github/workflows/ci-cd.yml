@@ -10,8 +10,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: '3.12'}
       - name: Install backend dependencies
         run: pip install -r requirements.txt
@@ -19,7 +19,7 @@ jobs:
       - name: Run backend tests
         run: pytest -q
         working-directory: backend
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: {node-version: '22'}
       - name: Build frontend
         run: npm install && npm run build
@@ -29,11 +29,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {contents: read, packages: write}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set lowercase image prefix
         # GHCR image names must be lowercase; the owner (e.g. NeuralSynth) may not be
         run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Point values-eks.yaml at the images built from this commit
         run: |
           sed -i -E "s/^(  tag: ).*/\1${GITHUB_SHA}/" helm/liftlog/values-eks.yaml
